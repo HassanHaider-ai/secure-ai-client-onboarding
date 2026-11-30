@@ -250,6 +250,6 @@ For a real engagement, the scenarios should run in the client's own Make account
 Built by **Hassan Haider**, an AI automation developer focused on secure, production-minded workflows.
 
 - GitHub: [HassanHaider-ai](https://github.com/HassanHaider-ai/)
-- LinkedIn: <LINKEDIN_URL>
+- Email: syedhassan72140@gmail.com
 
 If you need a similar system for your business, feel free to get in touch.

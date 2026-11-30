@@ -4,9 +4,6 @@ An end-to-end client onboarding system built on **Make.com**. A client fills in 
 
 The project is built with security and reliability in mind, not only convenience: payments are verified server-side, duplicate events are blocked, untrusted client text is treated as data (never as instructions) before it reaches the AI, and every critical step has an error handler.
 
-> **Demo video:** <DEMO_VIDEO_URL>
-> All data shown in this repository is fake test data, and payments run in Stripe's sandbox.
-
 ---
 
 ## Contents
@@ -170,7 +167,7 @@ Every path was exercised with fake data, and the evidence is in the `screenshots
 
 ### Lesson learned during testing
 
-Language models do not always follow formatting instructions. In one test run the model wrapped its JSON answer in a markdown code block even though the prompt forbade it, which made the parser fail. The failure was caught by the error handler and an alert was raised, which is the reason the parsing step has its own handler and why the AI output is always treated as untrusted input. *(Describe here how you fixed it, for example by stripping the code block markers before parsing.)*
+Language models do not always follow formatting instructions. In one test run the model wrapped its JSON answer in a markdown code block even though the prompt forbade it, which made the parser fail. The failure was caught by the error handler and an alert was raised, which is the reason the parsing step has its own handler and why the AI output is always treated as untrusted input. I fixed this by adding a replace() function in Make.com to strip the markdown backticks before the JSON parser runs.
 
 ## Tech stack
 

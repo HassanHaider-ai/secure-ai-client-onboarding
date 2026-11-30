@@ -139,6 +139,7 @@ A client-facing automation that moves money and calls an AI model has real attac
 **Status model:** `Pending Payment` → `Paid` → `Completed`, with `Needs Info` and `Flagged for review` as side outcomes.
 
 ![Error alert in Slack](screenshots/19-error-handler-alert.png)
+![Client Tracker Dashboard](screenshots/sheet.png)
 
 ## Testing
 

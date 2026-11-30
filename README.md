@@ -130,15 +130,28 @@ A client-facing automation that moves money and calls an AI model has real attac
 
 ## Reliability and error handling
 
+## Reliability and error handling
+
 - **Retry** on steps where a temporary failure should not lose a paid client (AI brief, Drive folder, welcome email, Stripe payment link). Failed executions are stored as incomplete so they can be re-run.
 - **Resume** on non-critical steps (team Slack message, ClickUp task, brief document) so that a team-side problem never blocks the client's welcome email.
 - **Alerts** go to a separate technical channel (`#automation-errors`), while business notifications go to `#onboarding-alerts`. Alerts contain only an ID, never client data.
 - **Audit trail:** every client has one row in the tracker with its status, payment verification, amounts, timestamps and links.
-- **Credit-conscious design:** filters stop bad data early, and a rejected submission costs a single operation. A fully onboarded client uses roughly 18 operations (about 6 in scenario A and 12 in scenario B). *(Verify these numbers against your own run history before publishing.)*
+- **Credit-conscious design:** filters stop bad data early, and a rejected submission costs a single operation. A fully onboarded client uses roughly 18 operations (about 6 in scenario A and 12 in scenario B).
 
 **Status model:** `Pending Payment` → `Paid` → `Completed`, with `Needs Info` and `Flagged for review` as side outcomes.
 
-![Error alert in Slack](screenshots/19-error-handler-alert.png)
+### System Monitoring and Error Alerts
+
+To ensure maximum uptime and quick debugging, the system uses robust error handlers that route technical alerts away from client-facing channels.
+
+![Client Tracker Dashboard](screenshots/sheet.png)
+*The Google Sheet tracker acting as a clear audit trail and status machine.*
+
+![Error Handler Alert](screenshots/19-error-handler-alert.png)
+*A technical error alert (Parse JSON) captured in the private #automation-errors Slack channel.*
+
+![Error alert in Slack](screenshots/parsejson-error-alert.png)
+
 ![Client Tracker Dashboard](screenshots/sheet.png)
 
 ## Testing

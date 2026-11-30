@@ -47,7 +47,8 @@ Done manually, this takes around 45 minutes per client, and a single missed step
    - **Needs info:** the record is marked `Needs Info` and the client receives an email asking for the missing details.
    - **Flagged:** the input looked like an attack. The record is flagged for manual review and the team is alerted, but **the client is not emailed and no workspace is created**.
 
-![Scenario A overview](screenshots/01-scenario-a-overview.png)
+<img width="1862" height="954" alt="01-scenario-a-overview png" src="https://github.com/user-attachments/assets/cd115418-1cd7-461e-9124-f9a8f6c3ad2a" />
+
 ![Scenario B overview](screenshots/02-scenario-b-overview.png)
 
 ## Architecture

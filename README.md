@@ -65,7 +65,7 @@ flowchart LR
     A5 --> A6["Save payment link"]
     A6 --> A7["Send payment email"]
   end
-
+ 
   subgraph B["Scenario B: Onboarding"]
     B1["Stripe payment event"] --> B2["Verify payment with Stripe API"]
     B2 --> B3["Find client record"]
@@ -78,10 +78,9 @@ flowchart LR
     B8 -->|"Missing information"| N["Needs-info email to client"]
     B8 -->|"All good"| G["Drive folder, brief doc, ClickUp task, Slack alert, welcome email, Completed"]
   end
-
+ 
   A7 -. "client pays" .-> B1
 ```
-
 ### Client journey
 
 | Step | What the client or team sees |

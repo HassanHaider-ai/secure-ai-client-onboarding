@@ -4,6 +4,8 @@ An end-to-end client onboarding system built on **Make.com**. A client fills in 
 
 The project is built with security and reliability in mind, not only convenience: payments are verified server-side, duplicate events are blocked, untrusted client text is treated as data (never as instructions) before it reaches the AI, and every critical step has an error handler.
 
+
+
 ---
 
 ## Contents
@@ -47,7 +49,6 @@ Done manually, this takes around 45 minutes per client, and a single missed step
    - **Needs info:** the record is marked `Needs Info` and the client receives an email asking for the missing details.
    - **Flagged:** the input looked like an attack. The record is flagged for manual review and the team is alerted, but **the client is not emailed and no workspace is created**.
 
-
 ![Scenario A overview](screenshots/01-scenario-a-overview.png)
 ![Scenario B overview](screenshots/02-scenario-b-overview.png)
 
@@ -65,7 +66,7 @@ flowchart LR
     A5 --> A6["Save payment link"]
     A6 --> A7["Send payment email"]
   end
- 
+
   subgraph B["Scenario B: Onboarding"]
     B1["Stripe payment event"] --> B2["Verify payment with Stripe API"]
     B2 --> B3["Find client record"]
@@ -78,9 +79,10 @@ flowchart LR
     B8 -->|"Missing information"| N["Needs-info email to client"]
     B8 -->|"All good"| G["Drive folder, brief doc, ClickUp task, Slack alert, welcome email, Completed"]
   end
- 
+
   A7 -. "client pays" .-> B1
 ```
+
 ### Client journey
 
 | Step | What the client or team sees |
@@ -130,28 +132,15 @@ A client-facing automation that moves money and calls an AI model has real attac
 
 ## Reliability and error handling
 
-## Reliability and error handling
-
 - **Retry** on steps where a temporary failure should not lose a paid client (AI brief, Drive folder, welcome email, Stripe payment link). Failed executions are stored as incomplete so they can be re-run.
 - **Resume** on non-critical steps (team Slack message, ClickUp task, brief document) so that a team-side problem never blocks the client's welcome email.
 - **Alerts** go to a separate technical channel (`#automation-errors`), while business notifications go to `#onboarding-alerts`. Alerts contain only an ID, never client data.
 - **Audit trail:** every client has one row in the tracker with its status, payment verification, amounts, timestamps and links.
-- **Credit-conscious design:** filters stop bad data early, and a rejected submission costs a single operation. A fully onboarded client uses roughly 18 operations (about 6 in scenario A and 12 in scenario B).
+- **Credit-conscious design:** filters stop bad data early, and a rejected submission costs a single operation. A fully onboarded client uses roughly 18 operations (about 6 in scenario A and 12 in scenario B). *(Verify these numbers against your own run history before publishing.)*
 
 **Status model:** `Pending Payment` → `Paid` → `Completed`, with `Needs Info` and `Flagged for review` as side outcomes.
 
-### System Monitoring and Error Alerts
-
-To ensure maximum uptime and quick debugging, the system uses robust error handlers that route technical alerts away from client-facing channels.
-
-![Client Tracker Dashboard](screenshots/sheet.png)
-*The Google Sheet tracker acting as a clear audit trail and status machine.*
-
-![Error Handler Alert](screenshots/19-error-handler-alert.png)
-*A technical error alert (Parse JSON) captured in the private #automation-errors Slack channel.*
-
 ![Error alert in Slack](screenshots/parsejson-error-alert.png)
-
 ![Client Tracker Dashboard](screenshots/sheet.png)
 
 ## Testing
@@ -181,7 +170,7 @@ Every path was exercised with fake data, and the evidence is in the `screenshots
 
 ### Lesson learned during testing
 
-Language models do not always follow formatting instructions. In one test run the model wrapped its JSON answer in a markdown code block even though the prompt forbade it, which made the parser fail. The failure was caught by the error handler and an alert was raised, which is the reason the parsing step has its own handler and why the AI output is always treated as untrusted input. I fixed this by adding a replace() function in Make.com to strip the markdown backticks before the JSON parser runs.
+Language models do not always follow formatting instructions. In one test run the model wrapped its JSON answer in a markdown code block even though the prompt forbade it, which made the parser fail. The failure was caught by the error handler and an alert was raised, which is the reason the parsing step has its own handler and why the AI output is always treated as untrusted input.
 
 ## Tech stack
 
@@ -199,27 +188,28 @@ Language models do not always follow formatting instructions. In one test run th
 
 ## Setup guide
 
+This overview shows how the system is put together. The full scenario blueprints and the production prompt are shared with clients as part of an engagement.
+
 **Prerequisites:** accounts for Make, Tally, Stripe (test mode), Google Workspace, ClickUp, Slack and the Gemini API (a key from Google AI Studio).
 
-1. **Google Sheet.** Create a sheet with a tab `Onboarding` (columns listed in `docs/sheet-schema.md`) and a tab `Error_Log`.
+1. **Google Sheet.** Create a sheet with a tab `Onboarding` (one row per client, with columns for the onboarding ID, client details, status, Stripe session and payment fields, AI notes, workspace links and timestamps) and a tab `Error_Log`.
 2. **Tally form.** Create the form with these fields: Full Name, Email, Company Name, Service Package (Starter, Standard and Premium Automation), Business Description, Main Problem, Tools Currently Used and Preferred start date. Add reCAPTCHA before the submit button.
 3. **Stripe.** In test mode, create three one-off products with the same names as the package options, and note their price IDs.
 4. **Make connections.** Create connections for Tally, Google, Stripe, ClickUp, Slack and Gemini. Keys are entered only in Make, never in files.
-5. **Import blueprints.** Import `blueprints/scenario-a-intake.json` and `blueprints/scenario-b-onboarding.json`, then reconnect each module to your own connections.
-6. **Replace placeholders.** Update the spreadsheet ID, Drive parent folder, ClickUp list, Slack channels and Stripe price IDs (see the next section).
-7. **Gemini prompt.** Paste the system prompt from `prompts/gemini-system-prompt.md` into the Gemini module.
-8. **Test.** Submit the form with fake data and pay with Stripe's test card `4242 4242 4242 4242`.
+5. **Build the two scenarios** following the architecture diagram above: scenario A (form to payment email) and scenario B (payment event to onboarding). Each step is described in "What the system does" and shown in the screenshots.
+6. **Configure the AI step** with the principles from the security design: structured JSON output, client text inside delimiters and treated as untrusted, explicit security rules, and a completeness rule.
+7. **Test** by submitting the form with fake data and paying with Stripe's test card `4242 4242 4242 4242`.
 
 ## Configuration and handover
 
 | Item | Where to change it |
 |---|---|
 | Package names and prices | Stripe products and the price lookup in the payment-link module |
-| Branding, texts, colours | The three email templates in `email-templates/` |
+| Branding, texts, colours | The email content inside the Gmail modules |
 | Team notifications | Slack module channels |
 | Technical alerts | Error-handler Slack modules (point them to your own channel or email) |
 | Workspace location | Drive parent folder and ClickUp list |
-| AI behaviour | `prompts/gemini-system-prompt.md` |
+| AI behaviour | The system instructions of the Gemini module |
 
 For a real engagement, the scenarios should run in the client's own Make account, with the client's own Stripe, Slack and Google connections, and the developer invited as a team member.
 
@@ -244,17 +234,6 @@ For a real engagement, the scenarios should run in the client's own Make account
 ```
 .
 ├── README.md
-├── blueprints/
-│   ├── scenario-a-intake.json
-│   └── scenario-b-onboarding.json
-├── prompts/
-│   └── gemini-system-prompt.md
-├── email-templates/
-│   ├── payment-email.html
-│   ├── welcome-email.html
-│   └── needs-info-email.html
-├── docs/
-│   └── sheet-schema.md
 └── screenshots/
 ```
 
@@ -263,6 +242,7 @@ For a real engagement, the scenarios should run in the client's own Make account
 Built by **Hassan Haider**, an AI automation developer focused on secure, production-minded workflows.
 
 - GitHub: [HassanHaider-ai](https://github.com/HassanHaider-ai/)
-- Email: syedhassan72140@gmail.com
+- Email : syedhassan72140@gmail.com
+<!-- - LinkedIn: add your profile link here -->
 
 If you need a similar system for your business, feel free to get in touch.

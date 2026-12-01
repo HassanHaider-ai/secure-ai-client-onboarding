@@ -170,7 +170,7 @@ Every path was exercised with fake data, and the evidence is in the `screenshots
 
 ### Lesson learned during testing
 
-Language models do not always follow formatting instructions. In one test run the model wrapped its JSON answer in a markdown code block even though the prompt forbade it, which made the parser fail. The failure was caught by the error handler and an alert was raised, which is the reason the parsing step has its own handler and why the AI output is always treated as untrusted input.
+Language models do not always follow formatting instructions. In one test run the model wrapped its JSON answer in a markdown code block even though the prompt forbade it, which made the parser fail. The failure was caught by the error handler and an alert was raised, which is the reason the parsing step has its own handler and why the AI output is always treated as untrusted input.I fixed this by adding a replace() function in Make.com to strip the markdown backticks before the JSON parser runs. This ensures the system gracefully handles AI formatting errors.
 
 ## Tech stack
 
